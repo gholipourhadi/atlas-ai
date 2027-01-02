@@ -100,3 +100,15 @@ class Store:
         if row is None:
             return None
         return {"event_id": event_id, "status": row[0], "reasons": json.loads(row[1])}
+
+    def latency_history(self, pipeline: str, limit: int = 100):
+        """Most recent accepted latency observations in deterministic time order."""
+        if not 1 <= limit <= 500:
+            raise ValueError("Invalid history limit")
+        with self.connect() as conn:
+            rows = conn.execute(self.sql(
+                "SELECT latency_ms FROM events WHERE pipeline=? AND status='accepted' "
+                "AND latency_ms IS NOT NULL AND latency_ms>=0 "
+                "ORDER BY occurred_at DESC, event_id DESC LIMIT ?"),
+                (pipeline, limit)).fetchall()
+        return [float(row[0]) for row in reversed(rows)]

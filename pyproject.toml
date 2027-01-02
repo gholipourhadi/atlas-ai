@@ -7,7 +7,7 @@ name = "atlas-ai"
 version = "0.1.0"
 description = "Autonomous self-healing data infrastructure"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1", "pydantic>=2.6,<3"]
+dependencies = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1", "pydantic>=2.6,<3", "langgraph>=1,<2"]
 
 [project.optional-dependencies]
 infra = ["psycopg[binary]>=3.1,<4", "redis>=5,<7", "confluent-kafka>=2.3,<3"]

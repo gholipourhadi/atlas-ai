@@ -2,7 +2,7 @@
 
 > Detect. Diagnose. Heal. Evolve.
 
-ATLAS is a local-first infrastructure observability and recovery project. The current development milestone provides durable pipeline-event ingestion, quality checks, health probes, and telemetry. Autonomous diagnosis and recovery are future milestones, not yet available.
+ATLAS is a local-first infrastructure observability and recovery project. The current development milestone provides durable pipeline-event ingestion, quality checks, health probes, and telemetry. It also provides an explainable latency detector and forecast, a dependency-based diagnosis graph, and a LangGraph-powered digital twin for safe simulated recovery. No real infrastructure is modified.
 
 ## Quick start (local, no infrastructure services)
 
@@ -26,6 +26,30 @@ curl http://127.0.0.1:8000/metrics
 ```
 
 Use a new UUID for a new observation. Identical event IDs and content are idempotent; inconsistent reuse returns HTTP 409. Quality-rejected events are retained for analysis; malformed HTTP input returns 422.
+
+## Intelligence and safe recovery demo
+
+The read-only pipeline intelligence API uses up to 500 accepted latency observations,
+in timestamp order. It estimates a robust baseline without the latest sample and
+forecasts subsequent observation indices using a linear trend. At least eight
+historical samples are required for detection; forecasts require eight total samples.
+Forecast residual MAE is in-sample, not a calibrated uncertainty interval.
+
+```bash
+curl 'http://127.0.0.1:8000/v1/intelligence/pipelines/orders?horizon=3&threshold=250'
+curl -X POST http://127.0.0.1:8000/v1/twin/scenarios \
+  -H 'Content-Type: application/json' --data-binary @examples/outage.json
+```
+
+The example injects an outage into a synthetic database, propagates the effect to
+its dependent ingestion service, ranks a root-cause hypothesis, and proposes a
+simulated restart. The graph returns before/after health, forecasts, plan, and
+recovery status. A simulated load surge may propose capacity scaling; the default
+is approval-required. Set `approve_simulated_scale: true` only to exercise the
+approval branch in this synthetic scenario. That field is **not** authenticated
+human approval for real operations. Only two simulated actions are allowlisted;
+failed postconditions roll back to the original synthetic state. The API does not
+execute shell commands, manage real services, or connect to a hosted LLM.
 
 ## Full development stack
 
@@ -52,5 +76,7 @@ python -m unittest discover -s tests -v
 coverage run --source=atlas -m unittest discover -s tests
 coverage report -m
 ```
+
+On January 2, 2027, 32 tests passed locally on Python 3.12 with LangGraph 1.3.6; measured statement coverage was 88% (504/574). Live Docker services and production security are not part of this test result.
 
 Read [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md) for milestones and limits. The stack is deliberately development-only: no real recovery actions, production authentication, or high availability are enabled yet. Do not expose it to untrusted networks.

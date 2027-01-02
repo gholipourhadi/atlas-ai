@@ -2,13 +2,17 @@
 from contextlib import asynccontextmanager
 from time import perf_counter
 from uuid import UUID
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Query, Path
 from fastapi.responses import JSONResponse, PlainTextResponse
 from . import __version__
 from .config import Settings
 from .health import dependency_health
 from .pipeline import Pipeline
 from .quality import Observation
+from .forecast import forecast
+from .intelligence import detect
+from .orchestration import run_scenario
+from .twin import Scenario
 from .store import Store, EventConflict
 from .telemetry import Metrics, configure_logging, configure_tracing, log_event
 
@@ -75,6 +79,28 @@ def create_app(settings=None, store=None):
     @application.get("/v1/quality/summary")
     def summary():
         return store.summary()
+
+    @application.get("/v1/intelligence/pipelines/{pipeline_name}")
+    def pipeline_intelligence(
+        pipeline_name: str = Path(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"),
+        limit: int = Query(default=100, ge=9, le=500),
+        threshold: float = Query(default=250, gt=0, le=1000000),
+        horizon: int = Query(default=3, ge=1, le=24),
+    ):
+        history = store.latency_history(pipeline_name, limit)
+        # Exclude the current observation from the detector baseline.
+        try:
+            prediction = forecast(history, horizon, threshold)
+            detection = detect(history[:-1], history[-1]) if history else {
+                "status": "insufficient_history", "score": None}
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"pipeline": pipeline_name, "observations": len(history),
+                "detection": detection, "forecast": prediction}
+
+    @application.post("/v1/twin/scenarios")
+    def twin_scenario(scenario: Scenario):
+        return run_scenario(scenario)
 
     @application.get("/metrics", include_in_schema=False)
     def get_metrics():

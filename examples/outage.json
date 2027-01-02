@@ -1,0 +1,9 @@
+{
+  "services": {
+    "database": {"history": [36,36,36,36,36,36,36,36]},
+    "ingestion": {"history": [36,36,36,36,36,36,36,36]}
+  },
+  "dependencies": {"ingestion": ["database"]},
+  "fault": "outage",
+  "target": "database"
+}
