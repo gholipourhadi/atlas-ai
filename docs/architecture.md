@@ -53,3 +53,26 @@ are implemented yet. The read-only pipeline endpoint uses accepted observations
 from the durable ledger, excluding the current observation from the detector baseline.
 Predictions use observation index rather than wall-clock time; the reported MAE is
 an in-sample residual measure. No certainty or causal proof is claimed.
+
+
+## Command center
+
+```mermaid
+flowchart LR
+    Operator --> UI[Next.js dashboard]
+    UI --> Proxy[Allowlisted server-side API proxy]
+    Proxy --> API[FastAPI]
+    API --> Ledger[(Observation ledger)]
+    API --> Intelligence[Detector and forecast]
+    API --> Twin[Synthetic recovery graph]
+    UI --> Copilot[Local evidence summary]
+```
+
+The browser consumes only dashboard-relative routes. The proxy uses a server-side
+backend URL, bounded JSON requests, a timeout and a route/method allowlist. It
+does not forward user-supplied destinations or credentials. The frontend displays
+backend evidence without fabricating data and distinguishes unavailable data from
+successful results. The copilot uses deterministic summaries of fetched responses,
+not a hosted LLM. It cannot execute recovery commands. The twin controls only
+synthetic state; approval buttons are not authenticated operator authorization.
+Both servers must remain local until stage 12 security controls are implemented.

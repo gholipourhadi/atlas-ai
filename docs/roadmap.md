@@ -12,6 +12,6 @@
 | 8 | Safe, reversible healing | Simulation-only allowlist, approval gate, postcondition checks and rollback; live adapters/auth pending |
 | 9 | Predictive intelligence | Linear latency forecast integrated into API/twin; tested on synthetic data; empirical calibration pending |
 | 10 | Digital twin and chaos testing | Bounded synthetic outage/surge, dependency propagation and recovery tests |
-| 11 | Command center and copilot | Planned |
+| 11 | Command center and copilot | Next.js/TypeScript responsive command center; live API proxy; deterministic local evidence copilot; production auth pending |
 | 12 | Security, CI/CD and production testing | Planned |
 | 13 | Documentation, benchmarks and release | Planned |
