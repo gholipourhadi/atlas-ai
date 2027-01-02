@@ -84,6 +84,20 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Scenario(services={"db": {"capacity": 0}})
 
+    def test_non_actionable_hypothesis_does_not_block_independent_fault(self):
+        spec = Scenario(services={"a": {"history": [1] * 8},
+                                  "z": {"history": [36] * 8}},
+                        fault="surge", target="z", surge=200)
+        result = run_scenario(spec)
+        self.assertEqual(result["candidates"][0]["candidate"], "a")
+        self.assertEqual(result["proposal"]["target"], "z")
+        self.assertEqual(result["recovery"]["status"], "approval_required")
+        self.assertEqual(result["before"], result["after"])
+        approved = spec.model_copy(update={"approve_simulated_scale": True})
+        result = run_scenario(approved)
+        self.assertEqual(result["recovery"]["status"], "recovered")
+        self.assertEqual(result["before"]["a"], result["after"]["a"])
+
     def test_long_history_is_bounded(self):
         result = run_scenario(Scenario(services={"db": {"history": [36] * 500}}))
         self.assertEqual(result["forecasts"]["db"]["status"], "ready")

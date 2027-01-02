@@ -77,6 +77,6 @@ coverage run --source=atlas -m unittest discover -s tests
 coverage report -m
 ```
 
-On January 2, 2027, 32 tests passed locally on Python 3.12 with LangGraph 1.3.6; measured statement coverage was 88% (504/574). Live Docker services and production security are not part of this test result.
+On January 2, 2027, 33 tests passed locally on Python 3.12 with LangGraph 1.3.6; measured statement coverage was 88% (505/575). Live Docker services and production security are not part of this test result.
 
 Read [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md) for milestones and limits. The stack is deliberately development-only: no real recovery actions, production authentication, or high availability are enabled yet. Do not expose it to untrusted networks.

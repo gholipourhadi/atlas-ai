@@ -69,13 +69,16 @@ def measure(services, dependencies):
 def plan(services, candidates):
     if not candidates:
         return {"action": "none", "target": None, "risk": "none"}
-    target = candidates[0]["candidate"]
-    svc = services[target]
-    if not svc["healthy"]:
-        return {"action": "restart_simulated", "target": target, "risk": "low"}
-    if svc["load"] > svc["capacity"]:
-        return {"action": "scale_simulated", "target": target, "risk": "approval"}
-    return {"action": "none", "target": target, "risk": "none"}
+    # Preserve diagnostic rank, but skip hypotheses with no direct simulated fault.
+    # A statistical anomaly alone never authorizes a recovery operation.
+    for candidate in candidates:
+        target = candidate["candidate"]
+        svc = services[target]
+        if not svc["healthy"]:
+            return {"action": "restart_simulated", "target": target, "risk": "low"}
+        if svc["load"] > svc["capacity"]:
+            return {"action": "scale_simulated", "target": target, "risk": "approval"}
+    return {"action": "none", "target": candidates[0]["candidate"], "risk": "none"}
 
 
 def recover(services, dependencies, proposal, approved=False):
